@@ -40,6 +40,7 @@
 
   const OBJECTIVE_CELLS = ['3,2', '3,3', '4,2'];
 
+  let uidCounter = 1;
   const BASE_SCENARIO = {
     maxRounds: 8,
     factions: {
@@ -90,7 +91,6 @@
     ],
   };
 
-  let uidCounter = 1;
   let state = null;
   let els = {};
 
@@ -115,7 +115,7 @@
     const save = loadGame();
     if (save) {
       state = save;
-      uidCounter = Math.max(uidCounter, countUnits(save) + 1);
+      uidCounter = Math.max(uidCounter, nextUnitId(save));
       els.continueBtn.classList.remove('hidden');
     }
     renderMenu();
@@ -167,8 +167,8 @@
   }
 
   function startNewGame(playerFaction) {
-    uidCounter = 1;
     const scenario = clone(BASE_SCENARIO);
+    uidCounter = nextUnitId(scenario);
     scenario.playerFaction = playerFaction;
     scenario.enemyFaction = playerFaction === 'DE' ? 'PL' : 'DE';
     scenario.round = 1;
@@ -180,6 +180,7 @@
     scenario.winner = null;
     state = scenario;
     saveGame();
+    els.continueBtn.classList.remove('hidden');
     continueGame();
   }
 
@@ -197,14 +198,12 @@
   }
 
   function saveGame() {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (error) { console.warn("Spielstand konnte nicht gespeichert werden.", error); }
   }
 
-  function countUnits(snapshot) {
-    let total = 0;
-    snapshot.regions.forEach(r => total += r.garrison.length);
-    if (snapshot.battle) total += snapshot.battle.units.length;
-    return total;
+  function nextUnitId(snapshot) {
+    const units = [...snapshot.regions.flatMap(r => r.garrison), ...(snapshot.battle?.units || [])];
+    return Math.max(0, ...units.map(u => Number(u.id.split('-').pop()) || 0)) + 1;
   }
 
   function currentFactionData(code) {
@@ -883,6 +882,7 @@
   }
 
   function executeAITacticalUnit(unit, battle) {
+    if (state.battle !== battle) return;
     if (!battle.units.find(u => u.id === unit.id)) return;
     const fresh = battle.units.find(u => u.id === unit.id);
     if (!fresh || fresh.hp <= 0) return;
