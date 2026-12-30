@@ -1,32 +1,60 @@
-/* Frontline 0.1 – Touch-Oberfläche und lokale Spielstände. */
-'use strict';
-const G=Frontline,$=id=>document.getElementById(id),SAVE='frontline.alpha01.save';
-let s=null,selected=null,selectedUnit=null,zoom=false,storageOK=true,shownResult=false;
-const format=n=>Number(n).toLocaleString('de-DE'),money=(n,f=s.player)=>`${format(n)} ${G.FACTIONS[f].currency}`;
-const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function load(){try{const a=JSON.parse(localStorage.getItem(SAVE));return G.validSave(a)?a:null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(s));storageOK=true;}catch(e){storageOK=false;}}
-function menu(){if(s)save();$('menu').classList.remove('hidden');$('play').classList.add('hidden');$('menuBtn').classList.add('hidden');$('continueBtn').classList.toggle('hidden',!(load()||s));}
-function start(state){s=state;selected=null;selectedUnit=null;zoom=false;shownResult=false;$('menu').classList.add('hidden');$('play').classList.remove('hidden');$('menuBtn').classList.remove('hidden');render();}
-function modal(title,text,buttons){$('modalTitle').textContent=title;$('modalText').textContent=text;$('modalActions').replaceChildren();for(const [label,fn,primary] of buttons){let b=document.createElement('button');b.textContent=label;if(primary)b.className='primary';b.onclick=()=>{$('modal').close();fn();};$('modalActions').append(b);}if(!$('modal').open)$('modal').showModal();}
-for(const el of document.querySelectorAll('[data-start]'))el.onclick=()=>{let go=()=>start(G.newGame(el.dataset.start));if(load()||s)modal('Neues Spiel?','Der bisherige Spielstand wird überschrieben.',[['Abbrechen',()=>{}],['Neues Spiel',go,true]]);else go();};
-$('continueBtn').onclick=()=>{let v=load()||s;if(v)start(v);};$('menuBtn').onclick=menu;
-$('endBtn').onclick=()=>{if(s.phase==='finished'){menu();return;}if(s.phase==='battle'){G.endBattle(s);selectedUnit=null;}else{G.endStrategy(s);selected=null;selectedUnit=null;}render();};
-function stats(){let fields=[['Fraktion',G.FACTIONS[s.player].name],['Staatskasse',money(s.money[s.player])],['Einnahmen',`+${money(G.income(s,s.player))}`],['Runde',`${s.round}/${G.ROUNDS}`],['Gebiete',`${G.mission(s).owned}/${G.REGIONS.length}`]];fields.push(s.phase==='battle'?['Gefechtsrunde',`${s.battle.round}/${G.BATTLE_ROUNDS}`]:['Befehle',`${s.orders}/2`]);$('hud').innerHTML=fields.map(([l,v])=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`).join('');}
-const icon=(type,x,y,color,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})" stroke="#18221b" stroke-width="1.7" stroke-linejoin="round" fill="${color}">${type==='tank'?'<rect x="-18" y="-6" width="36" height="13" rx="4"/><rect x="-12" y="-12" width="24" height="12" rx="2"/><rect x="-5" y="-15" width="13" height="9" rx="2"/><path d="M5 -12h20v3H5z"/>':type==='art'?'<circle cx="-9" cy="3" r="7"/><circle cx="9" cy="3" r="7"/><path d="M-9 -4l8 -8 19 -8 2 4 -14 11 3 8H-9z"/><path d="M0 3l-15 10" fill="none" stroke-width="3"/>':'<circle cy="-15" r="5"/><path d="M-7 -8L7 -8 9 2 4 3 5 13H0L-1 4 -4 13h-5l2-12 -4-3z"/><path d="M3 -6l13 -5 1 3L6 -2z"/>'}</g>`;
-function strategySVG(){const edges=[];for(const r of G.REGIONS)for(const to of r.links)if(r.id<to){let b=G.def(to);edges.push(`<path d="M${r.x} ${r.y}L${b.x} ${b.y}" stroke="#b4b69c" stroke-opacity=".32" stroke-width="3" stroke-dasharray="7 6"/>`);}const polygons={west:'0,105 176,85 211,245 151,298 0,340',wroclaw:'0,340 151,298 211,245 350,303 335,500 0,500',poznan:'176,85 330,34 380,162 350,303 211,245',torun:'330,34 595,0 585,145 505,190 380,162',lodz:'380,162 505,190 585,145 590,330 525,377 335,345 350,303',krakow:'335,345 525,377 590,330 600,500 335,500',warsaw:'595,0 790,0 790,274 590,330 585,145',lublin:'790,274 790,500 600,500 590,330'};return `<svg viewBox="0 0 790 500" xmlns="http://www.w3.org/2000/svg" class="${zoom?'zoomed':''}" aria-label="Abstrahierte strategische Karte Polen 1939"><defs><pattern id="paper" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 9H18M9 0V18" stroke="#dce4ca" opacity=".045"/></pattern></defs><rect width="790" height="500" fill="#233a36"/><text x="24" y="34" fill="#b9cbc4" font-size="13" letter-spacing="3">OSTSEE</text>${G.REGIONS.map(r=>{let v=s.regions[r.id];let col=v.owner==='PL'?'#324d59':'#64473e';let active=selected===r.id;let possible=selected&&G.canOrder(s,selected,r.id);return `<g data-region="${r.id}" tabindex="0" role="button" aria-label="${r.name}, ${G.FACTIONS[v.owner].name}, ${v.units.length} Einheiten"><polygon points="${polygons[r.id]}" fill="${col}" stroke="${active?'#ffe39a':possible?'#bbd5a5':'#68766b'}" stroke-width="${active?5:possible?3:1.6}"/><polygon points="${polygons[r.id]}" fill="url(#paper)"/><title>${r.name}</title></g>`;}).join('')}${edges.join('')}<path d="M590 0 Q540 85 585 145T600 280 Q580 400 620 500" fill="none" stroke="#82b7bf" stroke-width="4" opacity=".55" pointer-events="none"/>${G.REGIONS.map(r=>{let v=s.regions[r.id],active=selected===r.id;return `<g pointer-events="none" transform="translate(${r.x} ${r.y})"><rect x="-32" y="-32" width="64" height="39" rx="8" fill="#1c2824" stroke="${active?'#ffe39a':G.FACTIONS[v.owner].color}" stroke-width="2"/>${icon(v.units.some(u=>u.type==='tank')?'tank':'inf',-10,-9,G.FACTIONS[v.owner].color,.63)}<text x="16" y="-8" text-anchor="middle" font-size="19" font-weight="bold" fill="#f2eada">${v.units.length}</text><text x="0" y="25" text-anchor="middle" fill="#f8eed5" font-size="17" font-weight="700" stroke="#17231f" stroke-width="3" paint-order="stroke">${r.id==='warsaw'?'★ ':''}${r.name}</text><text x="0" y="43" text-anchor="middle" fill="#e2d5a7" font-size="12" stroke="#17231f" stroke-width="2" paint-order="stroke">+${r.income}</text></g>`;}).join('')}</svg>`;}
-// Flache Hexagone mit vertikal gestauchter Projektion und sichtbarer Kachelstärke.
-const pos=(q,r)=>({x:62+q*61+r*30.5,y:63+r*48});
-function poly(x,y){return [[0,-32],[30.5,-16],[30.5,16],[0,32],[-30.5,16],[-30.5,-16]].map(([a,b])=>`${x+a},${y+b}`).join(' ');}
-const colors={plain:'#71825a',forest:'#506a48',town:'#a08b69',river:'#55818b'};
-function terrainArt(t,x,y){if(t==='forest')return `<g fill="#2c5036" stroke="#283f2c" stroke-width="1"><path d="M${x-19} ${y+7}l9 -21 9 21zM${x+1} ${y-1}l8 -19 8 19z"/><path d="M${x-10} ${y+9}v5M${x+9} ${y}v5" stroke="#735b42" stroke-width="3"/></g>`;if(t==='town')return `<g stroke="#574c38" stroke-width="1"><path d="M${x-19} ${y-2}h14v12h-14z" fill="#c9bd99"/><path d="M${x-21} ${y-2}l9 -9 9 9z" fill="#98654c"/><path d="M${x+3} ${y-7}h12v12h-12z" fill="#c9bd99"/><path d="M${x+1} ${y-7}l8 -8 8 8z" fill="#98654c"/></g>`;if(t==='river')return `<path d="M${x-22} ${y-6}q11 -8 22 0t22 0M${x-22} ${y+5}q11 -8 22 0t22 0" fill="none" stroke="#a8d1d2" opacity=".5" stroke-width="2"/>`;return `<path d="M${x-14} ${y+12}l3 -4 3 4m15 -21l3 -4 3 4" fill="none" stroke="#acb58a" opacity=".6"/>`;}
-function battleSVG(){let b=s.battle,u=G.alive(b).find(v=>v.id===selectedUnit&&v.f===s.player),reach=G.reachable(b,u),targets=G.targets(b,u).map(v=>v.id),tiles='';for(let r=0;r<G.H;r++)for(let q=0;q<G.W;q++){let {x,y}=pos(q,r),k=G.key(q,r),t=b.terrain[k],v=G.at(b,q,r),sel=v?.id===selectedUnit,move=k in reach,attack=v&&targets.includes(v.id);let border=sel?'#fff0a7':attack?'#f4a38c':move?'#c5edb2':'#394e3d';tiles+=`<g data-cell="${q},${r}" tabindex="0" role="button" aria-label="Feld ${q+1},${r+1}, ${G.TERRAINS[t].name}${v?', '+G.TYPES[v.type].name+' '+G.FACTIONS[v.f].name:''}"><polygon points="${poly(x,y+6)}" fill="#344434" stroke="#25372c"/><polygon points="${poly(x,y)}" fill="${colors[t]}" stroke="${border}" stroke-width="${sel||move||attack?3:1.5}"/>${!v?terrainArt(t,x,y):''}${q===3&&r===2?`<text x="${x}" y="${y+24}" fill="#ffe6a1" font-size="13" text-anchor="middle">★</text>`:''}${move?`<circle cx="${x}" cy="${y}" r="7" fill="#d5efbd" opacity=".8"/>`:''}${v?`<ellipse cx="${x}" cy="${y+6}" rx="24" ry="14" fill="#1f2b26" opacity=".85"/><rect x="${x-25}" y="${y-23}" width="50" height="44" rx="9" fill="${G.FACTIONS[v.f].color}" fill-opacity=".42" stroke="${attack?'#ffb298':G.FACTIONS[v.f].color}" stroke-width="2"/>${icon(v.type,x,y,G.FACTIONS[v.f].color,.91)}<rect x="${x-20}" y="${y+14}" width="40" height="4" rx="2" fill="#232b22"/><rect x="${x-20}" y="${y+14}" width="${40*v.hp/G.TYPES[v.type].hp}" height="4" rx="2" fill="#c9e6a3"/><text x="${x}" y="${y-25}" fill="#fff2d6" font-size="11" text-anchor="middle" stroke="#15241b" stroke-width="2" paint-order="stroke">${v.hp}/${G.TYPES[v.type].hp}${v.f===s.player&&v.attacked?' ✓':''}</text>`:''}</g>`;}return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 360" class="${zoom?'zoomed':''}" aria-label="Taktische Hexfeldkarte"><rect width="650" height="360" fill="#283b30"/><text x="22" y="22" fill="#aab7a0" font-size="11" letter-spacing="1.4">TAKTISCHE KARTE / 42 FELDER</text>${tiles}</svg>`;}
-function selectRegion(id){if(s.phase!=='strategy')return;if(selected&&selected!==id&&G.canOrder(s,selected,id)){let from=selected;let target=s.regions[id];if(target.owner!==s.player&&target.units.length){modal('Gefecht beginnen?',`${G.def(from).name} → ${G.def(id).name}\nEin Befehl wird verbraucht. Überlebende Einheiten kehren auf die Strategiekarte zurück.`,[['Abbrechen',()=>{}],['Gefecht starten',()=>{G.order(s,from,id);selected=null;selectedUnit=null;zoom=false;render();},true]]);return;}G.order(s,from,id);selected=s.phase==='strategy'?id:null;}else{selected=id;s.message=s.regions[id].owner===s.player?'Gebiet gewählt. Nachbargebiet antippen oder rekrutieren.':'Gegnerisches Gebiet. Wähle eine eigene Region zum Angreifen.';}render();}
-function selectCell(q,r){if(s.phase!=='battle')return;let b=s.battle,v=G.at(b,q,r);if(v&&v.f===s.player){selectedUnit=v.id;s.message=`${G.TYPES[v.type].name} gewählt. Markierte Felder sind erreichbar.`;}else if(v&&selectedUnit!==null){if(!G.playerAttack(s,selectedUnit,v.id))s.message='Angriff nicht möglich: Reichweite oder Aktion prüfen.';}else if(selectedUnit!==null){if(!G.playerMove(s,selectedUnit,q,r))s.message='Dieses Feld ist nicht erreichbar.';}else s.message='Wähle zuerst eine eigene Einheit.';if(s.phase!=='battle')selectedUnit=null;render();}
-function map(){const battle=s.phase==='battle';$('mapMode').textContent=battle?'TAKTISCHE EBENE':'STRATEGISCHE EBENE';$('mapTitle').textContent=battle?`Gefecht um ${G.def(s.battle.to).name}`:'Polen 1939 · Operationskarte';$('mapControls').innerHTML=`<div class="map-controls"><button id="zoomBtn" aria-label="Karte ${zoom?'verkleinern':'vergrößern'}">${zoom?'−':'＋'}</button></div>`;$('zoomBtn').onclick=()=>{zoom=!zoom;map();};let old=$('map'),left=old.scrollLeft,top=old.scrollTop;old.innerHTML=battle?battleSVG():strategySVG();old.scrollLeft=left;old.scrollTop=top;for(const el of old.querySelectorAll('[data-region],[data-cell]')){let fn=()=>el.dataset.region?selectRegion(el.dataset.region):selectCell(...el.dataset.cell.split(',').map(Number));el.onclick=fn;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};}$('legend').innerHTML=Object.entries(G.FACTIONS).map(([f,v])=>`<span><i class="dot" style="background:${v.color}"></i>${v.name}${s.player===f?' (du)':''}</span>`).join('')+(battle?'<span>● Bewegung</span><span>Roter Rand: Angriff</span><span>★ Zielzone</span>':'<span>★ Missionsziel</span><span>+ Einnahmen / Runde</span><span>Helle Ränder: mögliche Befehle</span>');}
-function panels(){let battle=s.phase==='battle',m=G.mission(s);$('mission').innerHTML=`<h3>Mission · ${s.player==='PL'?'Verteidigung':'Gebietskontrolle'}</h3><p>${s.player==='PL'?'Warschau und mindestens vier Gebiete bis Runde 8 halten.':'Warschau und Łódź bis Ende Runde 8 kontrollieren.'}</p><p class="objective">${m.done?'✓ Bedingungen aktuell erfüllt':'○ Bedingungen noch offen'}</p>${battle?'<p>Gefecht: Gegner ausschalten oder am Ende von Runde 7 mehr Einheiten in der Zielzone haben. Bei Gleichstand hält der Verteidiger.</p>':''}`;
-if(battle){let b=s.battle,u=G.alive(b).find(v=>v.id===selectedUnit);$('selection').innerHTML=u?`<h3>${G.TYPES[u.type].name}</h3><p>Stärke: ${u.hp}/${G.TYPES[u.type].hp} · Reichweite: ${G.TYPES[u.type].range}</p><p>Bewegung: ${u.moved?'verbraucht':'verfügbar'} · Angriff: ${u.attacked?'verbraucht':'verfügbar'}</p><p>Gelände: ${G.TERRAINS[b.terrain[G.key(u.q,u.r)]].name}</p>`:'<h3>Einheit auswählen</h3><p>Tippe auf eine eigene Einheit. Du kannst ziehen und angreifen, bevor du den Zug beendest.</p>';$('actions').innerHTML=`<h3>Verbände</h3><p>Eigene Einheiten: ${G.alive(b).filter(v=>v.f===s.player).length} · Gegner: ${G.alive(b).filter(v=>v.f!==s.player).length}</p><button id="retreatBtn" class="quiet wide">Gefecht aufgeben</button>`;$('retreatBtn').onclick=()=>modal('Gefecht aufgeben?','Der Gegner gewinnt das Gefecht. Überlebende ziehen sich nach den Spielregeln zurück.',[['Weiterkämpfen',()=>{}],['Aufgeben',()=>{G.retreat(s);selectedUnit=null;zoom=false;render();}]]);return;}
-let r=selected&&s.regions[selected];$('selection').innerHTML=r?`<h3>${G.def(selected).name}</h3><p>${G.FACTIONS[r.owner].name} · ${r.units.length}/${G.LIMIT} Einheiten</p><p>Einnahmen: ${money(G.def(selected).income,r.owner)}</p>${r.units.map(u=>`<div class="unit-row"><span>${G.TYPES[u.type].name}</span><b>${u.hp}/${G.TYPES[u.type].hp}</b></div>`).join('')}`:'<h3>Gebiet auswählen</h3><p>Tippe auf ein eigenes Gebiet, dann auf ein benachbartes Gebiet. Einheiten werden als Verband bewegt.</p>';
-$('actions').innerHTML='<h3>Rekrutierung</h3>';if(s.phase==='finished'||!r||r.owner!==s.player){$('actions').innerHTML+='<p>Wähle ein eigenes Gebiet.</p>';return;}for(const [type,t] of Object.entries(G.TYPES)){let b=document.createElement('button');b.className='recruit';b.disabled=r.units.length>=G.LIMIT||s.money[s.player]<t.cost;b.innerHTML=`<span>${t.name}</span><b>${money(t.cost)}</b>`;b.onclick=()=>{G.recruit(s,selected,type);render();};$('actions').append(b);}let repair=document.createElement('button');repair.className='recruit';repair.disabled=s.money[s.player]<50||!r.units.some(u=>u.hp<G.TYPES[u.type].hp);repair.innerHTML=`<span>Verband verstärken (+3)</span><b>${money(50)}</b>`;repair.onclick=()=>{G.repair(s,selected);render();};$('actions').append(repair);}
-function render(){save();stats();map();panels();$('status').textContent=s.message+(storageOK?'':' · Speicherung nicht verfügbar.');$('log').innerHTML=s.log.map(x=>`<p>${esc(x)}</p>`).join('');$('endBtn').textContent=s.phase==='battle'?'Gefechtszug beenden':s.phase==='finished'?'Zum Menü':'Runde beenden';if(s.phase==='finished'&&!shownResult){shownResult=true;modal(s.winner===s.player?'Mission erfüllt':'Mission nicht erfüllt',`Szenario beendet. ${G.mission(s).owned} von ${G.REGIONS.length} Gebieten kontrolliert.`,[['Karte ansehen',()=>{}],['Hauptmenü',menu,true]]);}}
-menu();
+(() => {
+  const FLAGS = {
+    DE: '<span class="flag de" aria-hidden="true"></span>',
+    PL: '<span class="flag pl" aria-hidden="true"></span>',
+  };
+
+  function factionFlag(code) {
+    return FLAGS[code] || code;
+  }
+
+  function shortFaction(code) {
+    return code === 'DE' ? 'DE' : 'PL';
+  }
+
+  function ownerTag(code) {
+    return `${factionFlag(code)} ${code === 'DE' ? 'Deutschland' : 'Polen'}`;
+  }
+
+  function unitRow(unit) {
+    const names = {
+      infantry: 'Infanterie',
+      tank: 'Panzer',
+      artillery: 'Artillerie',
+      recon: 'Aufklärer',
+    };
+    const icons = {
+      infantry: '🪖',
+      tank: '🛡️',
+      artillery: '💥',
+      recon: '🏍️',
+    };
+    return `<div class="unit-row"><span>${icons[unit.type]} <b>${names[unit.type]}</b><br><small>${ownerTag(unit.owner)}</small></span><span><b>${unit.hp}/10</b><br><small>Exp ${unit.exp || 0}</small></span></div>`;
+  }
+
+  function regionTheme(theme) {
+    const map = {
+      city: 'Industrieregion',
+      river: 'Flussraum',
+      plains: 'Offenes Land',
+      hills: 'Hügelland',
+      capital: 'Hauptstadt',
+      forest: 'Waldgebiet',
+    };
+    return map[theme] || theme;
+  }
+
+  window.FrontlineUI = {
+    factionFlag,
+    shortFaction,
+    ownerTag,
+    unitRow,
+    regionTheme,
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.FrontlineGame?.init) {
+      window.FrontlineGame.init();
+    }
+  });
+})();

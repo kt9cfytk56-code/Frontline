@@ -1,34 +1,35 @@
-# FRONTLINE – 1939–1945 / Alpha 0.1
+# Frontline – 1939–1945 / Alpha 0.2
 
-Eigenständiges, deutschsprachiges Browser-Strategiespiel für Touch und Maus. Keine Installation, keine Bibliotheken, kein Server und keine externen Grafikdateien erforderlich.
+Browserbasiertes Strategiespiel für GitHub Pages. Version 0.2 überarbeitet vor allem die **visuelle Darstellung**:
 
-## GitHub Pages
-1. Auf GitHub ein neues Repository erstellen, z. B. `frontline` (Public für GitHub Free).
-2. ZIP entpacken und **alle Dateien im Stammverzeichnis** des Repositorys hochladen (nicht einen zusätzlichen Unterordner). `index.html`, `style.css`, `game.js` und `ui.js` müssen nebeneinander liegen.
-3. Unter Settings → Pages → Build and deployment → Source: Deploy from a branch auswählen.
-4. Branch `main`, Ordner `/(root)` auswählen und Save drücken.
-5. GitHub zeigt nach erfolgreichem Deployment die URL unter Settings → Pages an (typisch `https://BENUTZERNAME.github.io/frontline/`).
-
-Alternativ: `index.html` lokal im Browser öffnen; je nach Browser kann lokales Speichern bei `file://` eingeschränkt sein. Für den lokalen Test kann auch `python -m http.server 8000` im Projektordner verwendet werden.
-
-## Spielregeln
-- Wähle Polen (zł) oder Deutschland (RM). Die abstrakte Startkarte enthält acht Gebiete. Jeder Spielzug bietet zwei strategische Befehle; Geld wird zu Beginn der nächsten Runde durch kontrollierte Gebiete generiert.
-- Eigenes Gebiet auswählen und einen verbundenen Nachbarn antippen: Eigene Verbände werden verlegt, leere gegnerische Regionen übernommen; besetzte gegnerische Regionen führen zu einem taktischen Gefecht. Maximal sechs Einheiten je Region.
-- Rekrutieren kostet Geld, aber keinen strategischen Befehl. Verstärken kostet 50 Einheiten der Landeswährung und erhöht die Stärke aller Einheiten des Verbandes um bis zu 3.
-- Im Gefecht auf 42 Hexfeldern hat jede Einheit pro Runde eine Bewegung und einen Angriff. Grüne Punkte zeigen erreichbare Felder, rote Umrandungen angreifbare Gegner. Gelände beeinflusst Bewegung und Schutz. Die KI führt anschließend ihre Aktionen aus.
-- Gefechtssieg: gegnerische Einheiten ausschalten oder nach sieben Runden mehr Einheiten in der Zielzone (Mitte und Nachbarfelder) haben. Gleichstand: Verteidiger gewinnt. Überlebende und Schäden werden auf die strategische Karte übertragen. Keine freien Plätze beim Rückzug bedeuten, dass übrige Verbände aus der Kampagne ausscheiden.
-- Deutschland muss am Ende von Runde 8 Warschau und Łódź kontrollieren. Polen muss Warschau und mindestens vier Gebiete halten. Vollständiger Verlust aller Gebiete beendet die Mission vorzeitig. Ein Verteidigungsgefecht gegen die strategische KI beendet nach seiner Auflösung die laufende strategische Runde.
-- Lokaler automatischer Spielstand im Browser, auch mitten im Gefecht. Neues Spiel überschreibt ihn. Keine Cloud-Synchronisierung.
-
-## Umfang / Grenzen
-Historisch gerahmtes, spielerisch stark vereinfachtes Testszenario September 1939. Die acht Spielregionen, ihre Verbindungen, Einheitenausstattung, Preise und Missionsziele sind Spielentwürfe, keine Rekonstruktion historischer Grenzen, Truppen oder Gefechte. Die Karte ist schematisch; die vollständige Kampagne, die sowjetische Intervention, weitere Fraktionen, Treibstoff, Nachschub, Forschung, Flugzeuge und Multiplayer fehlen in 0.1. Die 2,5D-Darstellung nutzt gezeichnete SVG-Kacheln und Miniaturen statt 3D-Modelle. Keine NS-Symbole, keine Zivilziele. Historischer Kontext: https://encyclopedia.ushmm.org/content/de/article/invasion-of-poland-fall-1939
+- sichtbare Hexfelder,
+- klar erkennbare Geländearten,
+- visualisierte Einheiten mit Symbolen und Stärkeanzeige,
+- Bewegungs- und Angriffsmarkierungen,
+- überarbeitete strategische Karte.
 
 ## Dateien
-- `index.html` – Grundgerüst und Menü
-- `style.css` – responsives Layout und Spieloberfläche
-- `game.js` – Spielregeln, KI, Datenmodelle
-- `ui.js` – Karte, Touch-Bedienung und Speicherung
-- `tests/game.test.js` – automatisierte Regeltests, ausführbar mit `node --test tests/game.test.js`
-- `.nojekyll` – statische Veröffentlichung ohne Jekyll-Verarbeitung
+- `index.html` – Spielfläche und Menüs
+- `style.css` – Layout, Kartenoptik, Hexfelder, Einheiten-UI
+- `game.js` – Spielregeln, Strategie- und Gefechtslogik, KI, Speichern
+- `ui.js` – UI-Helfer und Startlogik
 
-GitHub-Dokumentation: https://docs.github.com/de/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+## GitHub Pages
+1. Repository `Frontline` öffnen.
+2. Alle Dateien aus diesem Ordner ins Hauptverzeichnis des Repositories hochladen.
+3. Unter **Settings → Pages** die Quelle auf **Deploy from a branch** stellen.
+4. Branch **main** und Ordner **/(root)** wählen.
+5. Speichern und die angezeigte URL öffnen.
+
+## Hinweise zu Alpha 0.2
+- Die Einheiten werden absichtlich als stilisierte Token mit Symbolen gerendert. Es werden keine externen Grafikdateien benötigt.
+- Die taktische Karte ist stärker visualisiert als 0.1, aber noch kein vollständiger Art-Asset-Build.
+- Die strategische KI ist einfach gehalten und vor allem für frühe Spieltests gedacht.
+- Der Spielstand wird lokal im Browser gespeichert (`localStorage`).
+
+## Nächste sinnvolle Ausbaustufe
+- echte Sprite-Grafiken statt Symbol-Token,
+- mehrere Gefechtskarten je Region,
+- Nachschub und Treibstoff,
+- Erfahrung / Beförderungen,
+- zusätzliche Fraktionen und Kampagnen.
