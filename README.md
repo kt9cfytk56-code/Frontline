@@ -33,3 +33,9 @@ Panzer: maximal 10 Munition und 20 Treibstoff, fuer alle Nationen. Neue Panzer s
 
 ## Update 1.1.3
 Landgefechte dauern bis zu 10 statt 9 Runden, auch beim Laden eines laufenden Gefechts. Strategische Rundenlimits, Seemissionen und Einheitenwerte bleiben unverändert. index.html und sw.js gemeinsam ersetzen.
+
+## Update 1.1.4
+- Jäger: Bodenangriffe mit festen Schadensgrenzen, Panzer nicht angreifbar.
+- Taktische Land-KI bewertet legale Bewegungs- und Angriffskombinationen, Zielfelder, Gegenfeuer, Deckung und Nachschub.
+- See-KI, strategische KI, Vorräte und Rundenlimits unverändert.
+- Bei einem bestehenden GitHub-PWA-Stand index.html und sw.js gemeinsam ersetzen.

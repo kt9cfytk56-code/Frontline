@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Frontline">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>Frontline · 1939–1945 · Version 1.1.3 · Mobile Edition</title>
+  <title>Frontline · 1939–1945 · Version 1.1.4 · Mobile Edition</title>
   <style>
 :root {
   --bg: #1b211f;
@@ -349,7 +349,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
       <div class="crest">✦</div>
       <div>
         <h1>FRONTLINE <small>1939–1945</small></h1>
-        <p>VERSION 1.1.3 · MOBILE EDITION</p>
+        <p>VERSION 1.1.4 · MOBILE EDITION</p>
       </div>
     </div>
     <button id="soundBtn" class="ghost" aria-pressed="true" aria-label="Ton umschalten">Ton an</button><button id="menuBtn" class="ghost hidden">Menü</button>
@@ -470,9 +470,9 @@ window.FrontlineBriefing={show};
 (function () {
   function showError(message) {
     var info = document.getElementById('startupStatus');
-    if (info) { info.dataset.error = 'true'; info.textContent = 'Spielfehler 1.1.3: ' + message; }
+    if (info) { info.dataset.error = 'true'; info.textContent = 'Spielfehler 1.1.4: ' + message; }
     var panel = document.getElementById('runtimeError');
-    if (panel) { panel.hidden = false; panel.textContent = 'Spielfehler 1.1.3: ' + message; }
+    if (panel) { panel.hidden = false; panel.textContent = 'Spielfehler 1.1.4: ' + message; }
   }
   window.addEventListener('error', function (e) { showError(e.message || 'Unbekannter Fehler'); });
   window.addEventListener('unhandledrejection', function (e) { showError(String(e.reason)); });
@@ -498,7 +498,7 @@ const SAVE_KEY = 'frontline-alpha-0-9-save';
     tank: { name: 'Panzer', icon: '🛡️', cost: 180, hp: 10, move: 4, range: 1, atk: 6, def: 4 },
     artillery: { name: 'Artillerie', icon: '💥', cost: 160, hp: 9, move: 2, range: 2, atk: 5, def: 2 },
     recon: { name: 'Aufklärer', icon: '🏍️', cost: 130, hp: 8, move: 5, range: 1, atk: 3, def: 2 },
-    fighter: {name:'Jäger',cost:240,hp:8,move:7,range:2,atk:7,def:3,air:true,tip:'Luftkampf · keine Bodenziele'},
+    fighter: {name:'Jäger',cost:240,hp:8,move:7,range:2,atk:7,def:3,air:true,tip:'Luftkampf · Infanterie: Ebene 4–5, Wald 1–2, Ort 0–1 bei voller Stärke · Artillerie leicht · Panzer immun'},
     bomber: {name:'Bomber',cost:280,hp:9,move:6,range:2,atk:8,def:2,air:true,tip:'Bodenangriff · anfällig gegen Jäger und Flak'},
     aa: {name:'Flugabwehr',cost:170,hp:9,move:2,range:2,atk:7,def:3,tip:'Stark gegen Luftziele · schwach am Boden'},
   };
@@ -1262,25 +1262,17 @@ Object.assign(soundData,{"battleship-move":"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYx
     const attacker = battle.units.find(u => u.id === attackerId);
     const defender = battle.units.find(u => u.id === defenderId);
     if (!attacker || !defender || attacker.attacked || attacker.owner!==battle.activeFaction || attacker.owner===defender.owner || !canFire(attacker,defender,battle)) return;
+    const damage=combatDamage(attacker,defender,battle,randomInt(0,1),randomInt(0,1));
     attacker.ammo--;attacker.exp=(attacker.exp||0)+1;
-    effectSound(attacker.type,"attack");
-    const aDef = UNIT_DEFS[attacker.type];
-    const dDef = UNIT_DEFS[defender.type];
-    const defenderCell = getCell(defender.col, defender.row, battle);
-    const attackerTerrain=getCell(attacker.col,attacker.row,battle).terrain;
-    const attackRoll = aDef.atk + randomInt(0, 1) + Math.floor(attacker.hp / 4)+attackBonus(attacker,attackerTerrain,defenderCell.terrain)+matchup(attacker,defender)+expBonus(attacker)+upgradeBonus(attacker);
-    const defenseRoll = dDef.def + upgradeBonus(defender) + terrainCover(defender,defenderCell.terrain) + randomInt(0, 1);
-    const damage = Math.max(0, Math.round((attackRoll - defenseRoll + 3) / 2));
-    defender.hp = Math.max(0, defender.hp - damage);
-    attacker.attacked = true;
+    effectSound(attacker.type,'attack');
+    defender.hp=Math.max(0,defender.hp-damage);
+    attacker.attacked=true;
     pushLog(`${UNIT_DEFS[attacker.type].name} trifft ${UNIT_DEFS[defender.type].name} für ${damage}.`);
-
-    if (defender.hp > 0 && canFire(defender,attacker,battle)) {
+    if(defender.hp>0&&canFire(defender,attacker,battle)){
+      const counter=combatDamage(defender,attacker,battle,0,0,true);
       defender.ammo--;defender.exp=(defender.exp||0)+1;
-      effectSound(defender.type,"attack");
-      const attackerCell = getCell(attacker.col, attacker.row, battle);
-      const counter = Math.max(0, Math.round((dDef.atk + attackBonus(defender,defenderCell.terrain,attackerCell.terrain) + matchup(defender,attacker) + expBonus(defender) + upgradeBonus(defender) + Math.floor(defender.hp / 5) - (aDef.def + upgradeBonus(attacker) + terrainCover(attacker,attackerCell.terrain)) + 2) / 3));
-      attacker.hp = Math.max(0, attacker.hp - counter);
+      effectSound(defender.type,'attack');
+      attacker.hp=Math.max(0,attacker.hp-counter);
       pushLog(`${UNIT_DEFS[defender.type].name} kontert für ${counter}.`);
     }
 
@@ -1331,7 +1323,25 @@ Object.assign(soundData,{"battleship-move":"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYx
   function terrainCover(u,t){if(isAir(u))return 0;return TERRAIN_DEFS[t].cover+(u.type==='infantry'&&t==='town'?2:0)-(t==='bridge'?1:0);}
   function attackBonus(u,t,targetTerrain){if(isAir(u))return 0;return (t==='hill'?2:0)-(u.type==='tank'&&['forest','town'].includes(targetTerrain)?2:0)-(t==='bridge'?1:0);}
   function attackRange(u,b){return UNIT_DEFS[u.type].range+(u.type==='artillery'&&getCell(u.col,u.row,b).terrain==='hill'?1:0);}
-  function canFire(u,v,b){if(u.ammo<=0)return false;if(isAir(v)){if(!['fighter','aa'].includes(u.type))return false;}else if(u.type==='fighter')return false;return hexDistance(u,v)<=attackRange(u,b);}
+  function validTarget(u,v){return isAir(v)?['fighter','aa'].includes(u.type):!(u.type==='fighter'&&v.type==='tank');}
+  function canFire(u,v,b){return !!u&&!!v&&u.ammo>0&&validTarget(u,v)&&hexDistance(u,v)<=attackRange(u,b);}
+  // Bordwaffen: feste Obergrenzen verhindern, dass Erfahrung oder Forschung Panzerabwehr ersetzen.
+  function fighterGroundDamage(u,v,t,roll=0,counter=false){
+    if(v.type==='tank')return 0;
+    const pair=v.type==='infantry'?(t==='town'?[0,1]:t==='forest'?[1,2]:t==='hill'?[2,3]:[4,5]):v.type==='recon'?[2,3]:[1,2];
+    const cover=v.type!=='infantry'&&['town','forest'].includes(t)?1:0;
+    const weakness=u.hp>=6?0:u.hp>=3?1:2;
+    return Math.max(0,Math.min(pair[1],pair[0]+roll-cover-weakness-(counter?1:0)));
+  }
+  function combatDamage(a,d,b,ar=0,dr=0,counter=false){
+    const at=getCell(a.col,a.row,b).terrain,dt=getCell(d.col,d.row,b).terrain;
+    if(a.type==='fighter'&&!isAir(d))return fighterGroundDamage(a,d,dt,ar,counter);
+    const attack=UNIT_DEFS[a.type].atk+attackBonus(a,at,dt)+matchup(a,d)+expBonus({...a,exp:(a.exp||0)+1})+upgradeBonus(a);
+    const defense=UNIT_DEFS[d.type].def+upgradeBonus(d)+terrainCover(d,dt);
+    return Math.max(0,Math.round(counter?(attack+Math.floor(a.hp/5)-defense+2)/3:(attack+ar+Math.floor(a.hp/4)-defense-dr+3)/2));
+  }
+  function expectedDamage(a,d,b,counter=false){return counter?combatDamage(a,d,b,0,0,true):[0,1].reduce((sum,x)=>sum+[0,1].reduce((n,y)=>n+combatDamage(a,d,b,x,y),0),0)/4;}
+
   function matchup(u,v){return u.type==='aa'?(isAir(v)?2:-5):u.type==='bomber'&&v.type==='tank'?2:0;}
   function findTargetableCells(unit, battle) {
     return battle.units
@@ -1475,45 +1485,81 @@ Object.assign(soundData,{"battleship-move":"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYx
     if(state.battle)coastalSupport(state.battle);
     const battle = state.battle;
     if (!battle) return;
-    const units = battle.units.filter(u => u.owner === battle.activeFaction).sort((a, b) => b.hp - a.hp);
+    const units = battle.units.filter(u => u.owner === battle.activeFaction).sort((a,b)=>({artillery:0,fighter:1,bomber:2,aa:3,tank:4,infantry:5,recon:6}[a.type]-{artillery:0,fighter:1,bomber:2,aa:3,tank:4,infantry:5,recon:6}[b.type])||b.hp-a.hp);
     units.forEach(unit => executeAITacticalUnit(unit, battle));
     if (!fast) renderGame();
     if(state.battle===battle)endBattleSideTurn();
   }
 
-  function executeAITacticalUnit(unit, battle) {
-    if (state.battle !== battle) return;
-    if (!battle.units.find(u => u.id === unit.id)) return;
-    const fresh = battle.units.find(u => u.id === unit.id);
-    if (!fresh || fresh.hp <= 0) return;
-    if((fresh.ammo<=1||fuelMax(fresh.type)&&fresh.fuel<2)&&resupplyBattle(fresh,battle))return;
-    const targets = battle.units.filter(other => other.owner !== fresh.owner && canFire(fresh,other,battle));
-    if (targets.length) {
-      const weakest = targets.sort((a, b) => a.hp - b.hp)[0];
-      resolveAttack(fresh.id, weakest.id);
-      return;
-    }
-
-    const reach = findReachableCells(fresh, battle);
-    if (reach.length) {
-      const targetEnemy = battle.units.filter(other => other.owner !== fresh.owner && (fresh.type==='fighter'?isAir(other):fresh.type==='bomber'?!isAir(other):true)).sort((a, b) => hexDistance(fresh, a) - hexDistance(fresh, b))[0];
-      if (targetEnemy) {
-        const bestKey = reach.sort((a, b) => {
-          const value=k=>{const p=positionFromKey(k);return (isAir(fresh)?0:Math.min(...objectives().map(o=>hexDistance(p,positionFromKey(o))))*1.6)+hexDistance(p,targetEnemy)*(isAir(fresh)?2:0.8)-terrainCover(fresh,getCell(p.col,p.row,battle).terrain)*0.35;};
-          const da=value(a),db=value(b);
-          return da - db;
-        })[0];
-        moveBattleUnit(fresh.id, bestKey);
+  // Die KI bewertet legale Bewegungs-/Angriffskombinationen anhand derselben Kampfregeln wie der Spieler.
+  const aiKey=u=>`${u.col},${u.row}`;
+  function aiAttackScore(a,d,b){
+    if(!canFire(a,d,b))return -Infinity;
+    const hit=expectedDamage(a,d,b), dealt=Math.min(d.hp,hit), remaining=Math.max(0,d.hp-hit);
+    if(hit<=0)return -Infinity;
+    const retaliation=remaining>0&&canFire(d,a,b)?expectedDamage({...d,hp:remaining},a,b,true):0;
+    const objective=!isAir(d)&&b.objectives.includes(aiKey(d));
+    const airThreat=isAir(d)&&(d.type==='fighter'||d.type==='bomber');
+    return dealt*1.65+(remaining===0?4:0)+(objective?2.2:0)+(airThreat&&a.type==='fighter'?2.4:0)-retaliation*1.35-(retaliation>=a.hp?7:0)-0.6;
+  }
+  function aiDanger(p,foes,b,removed){
+    const risks=foes.filter(e=>e!==removed&&canFire(e,p,b)).map(e=>expectedDamage(e,p,b)).sort((a,b)=>b-a);
+    return (risks[0]||0)+(risks[1]||0)*0.45;
+  }
+  function aiPlan(u,b,allowAttack=true){
+    const foes=b.units.filter(v=>v.owner!==u.owner&&v.hp>0), allies=b.units.filter(v=>v.owner===u.owner&&v.id!==u.id&&v.hp>0);
+    const air=isAir(u), capture=['infantry','tank','recon'].includes(u.type), home=u.owner===b.attacker?1:COLS-2;
+    const late=b.turn>=b.maxTurns-2, objectives=b.objectives||[], friendlyGoals=new Set(allies.filter(v=>!isAir(v)).map(aiKey));
+    const targets=foes.filter(v=>validTarget(u,v)), freeGoals=objectives.filter(k=>!friendlyGoals.has(k));
+    const fuel=fuelMax(u.type), lowAmmo=u.ammo<=1, lowFuel=fuel>0&&u.fuel<UNIT_DEFS[u.type].move*1.5;
+    const needsSupply=(lowAmmo||lowFuel)&&state.factions[u.owner].supply>0&&supplied(getRegion(u.owner===b.attacker?b.sourceId:b.targetId));
+    const options=new Map([[aiKey(u),0],...(u.moved?[]:movementCosts(u,b))]);
+    let best={key:aiKey(u),target:null,score:-Infinity};
+    for(const [key,cost] of options){
+      const p={...u,...positionFromKey(key)},t=getCell(p.col,p.row,b).terrain;
+      const atGoal=!air&&objectives.includes(key);
+      let position=terrainCover(p,t)*0.42-cost*(fuel?0.12:0.045);
+      if(!air){
+        const distance=freeGoals.length?Math.min(...freeGoals.map(k=>hexDistance(p,positionFromKey(k)))):0;
+        if(atGoal)position+=(capture?7.5:5.5)+(late?6:0)+(key===aiKey(u)?(late?4:2):0);
+        else if(capture)position-=distance*(late?2.3:1.55);
+        else if(freeGoals.length)position-=distance*0.35;
+        if(u.type==='infantry'&&t==='town')position+=1.2;
+        if(u.type==='artillery'&&t==='hill')position+=1.3;
       }
+      if(targets.length&&u.ammo>0){
+        const distance=Math.min(...targets.map(v=>Math.max(0,hexDistance(p,v)-attackRange(p,b))));
+        position-=distance*(air?1.5:0.65);
+      }
+      if(needsSupply){
+        const supplyDistance=Math.min(Math.max(0,u.owner===b.attacker?p.col-home:home-p.col),...(!air?b.cells.filter(c=>c.terrain==='town').map(c=>hexDistance(p,c)):[]));
+        position-=supplyDistance*(lowAmmo&&u.ammo===0?4.5:2.5);
+        if(supplyDistance===0&&!foes.some(v=>hexDistance(p,v)<=1))position+=lowAmmo&&u.ammo===0?8:4;
+      }
+      const vulnerability=(air?0.9:0.55)*(u.hp<=3?1.6:1);
+      const evaluate=(v,attack)=>{
+        const removed=v&&expectedDamage(p,v,b)>=v.hp?v:null;
+        const risk=aiDanger(p,foes,b,removed);
+        const score=position+attack-risk*vulnerability-(risk>=u.hp?4:0);
+        if(score>best.score+1e-8)best={key,target:v?.id||null,score};
+      };
+      evaluate(null,0);
+      if(allowAttack&&!u.attacked)for(const v of targets){const score=aiAttackScore(p,v,b);if(score>0)evaluate(v,score);}
     }
-
-    const updated = battle.units.find(u => u.id === fresh.id);
-    if (!updated) return;
-    const newTargets = battle.units.filter(other => other.owner !== updated.owner && canFire(updated,other,battle));
-    if (newTargets.length && !updated.attacked) {
-      const weakest = newTargets.sort((a, b) => a.hp - b.hp)[0];
-      resolveAttack(updated.id, weakest.id);
-    }
+    return best;
+  }
+  function executeAITacticalUnit(unit,battle){
+    if(state.battle!==battle)return;
+    const fresh=battle.units.find(u=>u.id===unit.id&&u.hp>0);
+    if(!fresh||fresh.owner!==battle.activeFaction)return;
+    if((fresh.ammo<=1||(fuelMax(fresh.type)&&fresh.fuel<UNIT_DEFS[fresh.type].move))&&resupplyBattle(fresh,battle))return;
+    const plan=aiPlan(fresh,battle);
+    if(plan.key!==aiKey(fresh)&&!fresh.moved)moveBattleUnit(fresh.id,plan.key);
+    if(state.battle!==battle||!battle.units.includes(fresh))return;
+    if(!fresh.attacked&&plan.target){const target=battle.units.find(v=>v.id===plan.target);if(target&&canFire(fresh,target,battle))resolveAttack(fresh.id,target.id);}
+    if(state.battle!==battle||!battle.units.includes(fresh))return;
+    // Nach einem Angriff darf eine noch nicht bewegte Einheit ein besseres Zielfeld beziehen.
+    if(fresh.attacked&&!fresh.moved){const next=aiPlan(fresh,battle,false);if(next.key!==aiKey(fresh))moveBattleUnit(fresh.id,next.key);}
   }
 
   function checkBattleOutcome() {
@@ -1696,7 +1742,7 @@ Object.assign(soundData,{"battleship-move":"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYx
   window.FrontlineSpriteCache=Object.values(window.FrontlineArt.sprites).map(src=>{const img=new Image();img.src=src;return img;});
   window.FrontlineGame.init();
   document.querySelectorAll('[data-start]').forEach(button => { button.disabled = false; });
-  document.getElementById('startupStatus').textContent = 'Version 1.1.3 · Spiel bereit. Wähle eine Kampagne.';
+  document.getElementById('startupStatus').textContent = 'Version 1.1.4 · Spiel bereit. Wähle eine Kampagne.';
 })();
 
 </script>
@@ -1822,7 +1868,7 @@ function validateLand(s){
 function validateSea(s){const m=s?.mission??0;if(!obj(s)||s.version!==1||!obj(s.stock)||!Array.isArray(s.history)||!int(m,0,4)||!seaSides[m].includes(s.player)||!int(s.round??s.turn,1,100)||!Array.isArray(s.log)||!Array.isArray(s.units)||s.units.length>12||!s.units.every(u=>validUnit(u,seaSides[m],true)))return false;return true;}
 function validRaw(k,v){if(v===null)return true;if(typeof v!=='string')return false;if(k==='frontline-sound')return ['on','off'].includes(v);if(k==='frontline-volume')return v.trim()!==''&&num(Number(v))&&Number(v)>=0&&Number(v)<=1;try{const s=JSON.parse(v);return safeTree(s)&&(k===SEA?validateSea(s):validateLand(s));}catch{return false;}}
 function info(text){$('mobileStatus').textContent=text;}
-function backup(){const records=Object.fromEntries(KEYS.map(k=>[k,localStorage.getItem(k)]));if(!records[LAND]&&!records[OLD]&&!records[SEA])throw new Error('Noch kein gespeicherter Spielstand vorhanden.');return new File([JSON.stringify({format:'frontline-backup',schema:1,gameVersion:'1.1.3',created:new Date().toISOString(),records},null,2)],'Frontline-Spielstand-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});}
+function backup(){const records=Object.fromEntries(KEYS.map(k=>[k,localStorage.getItem(k)]));if(!records[LAND]&&!records[OLD]&&!records[SEA])throw new Error('Noch kein gespeicherter Spielstand vorhanden.');return new File([JSON.stringify({format:'frontline-backup',schema:1,gameVersion:'1.1.4',created:new Date().toISOString(),records},null,2)],'Frontline-Spielstand-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});}
 function download(file){const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 $('mobileExport').addEventListener('click',()=>{try{download(backup());info('Sicherung erstellt. Speichere die JSON-Datei in der Dateien-App.');}catch(e){info(e.message||'Sicherung fehlgeschlagen.');}});
 $('mobileShare').addEventListener('click',async()=>{try{const file=backup();if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Frontline-Spielstand'});info('Teilen abgeschlossen.');}else{download(file);info('Datei zum Speichern bereitgestellt.');}}catch(e){if(e.name!=='AbortError')info(e.message||'Teilen fehlgeschlagen.');}});
