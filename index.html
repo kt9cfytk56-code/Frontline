@@ -4,7 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#28322d">
-  <title>Frontline · 1939–1945 · Version 1.0.2</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Frontline">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Frontline · 1939–1945 · Version 1.1 · Mobile Edition</title>
   <style>
 :root {
   --bg: #1b211f;
@@ -320,6 +327,12 @@ body.frontline-intro-active{overflow:hidden;overscroll-behavior:none}
 #missionBriefing::backdrop{background:#101611e8;backdrop-filter:blur(5px)}
 .brief-shell{padding:20px;display:grid;gap:14px}.brief-top{display:flex;justify-content:space-between;align-items:center;color:#c9b57d;font-size:11px;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid #817956;padding-bottom:10px}.brief-top span:last-child{letter-spacing:.03em}.brief-title{margin:0;font:700 clamp(24px,5vw,36px) Georgia,serif;color:#f4e3b5}.brief-date{color:#c6c7b5;font-size:13px;margin:3px 0 0}.brief-main{display:grid;grid-template-columns: minmax(110px, .7fr) minmax(0,1.3fr);gap:16px;align-items:start}.brief-portrait{width:100%;display:block;border:1px solid #94865c;border-radius:10px;aspect-ratio:1;object-fit:cover}.brief-label{font-size:11px;color:#c7c7b6;margin:6px 0}.brief-name{font-weight:bold;font-size:14px;color:#f4e4b7}.brief-paper{background:linear-gradient(135deg,#e1d4b5,#f1e5c9);color:#322c22;padding:16px;border:1px solid #a99a78;border-radius:9px;box-shadow:inset 0 0 20px #907b4a30}.brief-paper h3{margin:0 0 10px;font:700 19px Georgia,serif}.brief-paper p{font-size:15px;line-height:1.55;margin:0}.brief-goals{border:1px solid #817956;background:#303b2f;border-radius:9px;padding:12px;font-size:14px;line-height:1.45}.brief-goals b{display:block;color:#e3cd8c;margin-bottom:4px}.brief-note{font-size:11px;color:#c5c6b8;line-height:1.4;margin:0}.brief-start{width:100%;min-height:48px;color:#fff4d7;font-weight:bold;border:1px solid #b2ac7a;background:linear-gradient(#667c4f,#405039);border-radius:8px;cursor:pointer}.brief-start:focus-visible{outline:2px solid #fff3bb;outline-offset:3px}@media(max-width:480px){.brief-shell{padding:13px;gap:10px}.brief-main{grid-template-columns:105px minmax(0,1fr);gap:10px}.brief-paper{padding:11px}.brief-paper p{font-size:13px;line-height:1.45}.brief-paper h3{font-size:16px}.brief-label{font-size:10px}.brief-name{font-size:12px}.brief-goals{font-size:13px}} @media(max-height:500px) and (orientation:landscape){.brief-shell{gap:8px;padding:12px}.brief-main{grid-template-columns:110px 1fr}.brief-title{font-size:24px}.brief-paper p{font-size:13px}.brief-start{min-height:40px}}
 
+
+/* Mobile Edition — preserve the existing maps and game rules. */
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+@media (display-mode:standalone){.topbar{padding-top:calc(8px + env(safe-area-inset-top,0px))}body{min-height:100dvh}.footer-bar{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
+.mobile-card{margin-top:14px;padding:13px;border:1px solid #827e5c;border-radius:12px;background:#1f2922;display:grid;gap:9px}.mobile-card h3{margin:0;color:#f4e3b5;font-size:17px}.mobile-card p{font-size:12px;margin:0;line-height:1.45;color:#d4d8c8}.mobile-card .mobile-state{display:flex;align-items:center;gap:10px}.mobile-card .mobile-state img{width:50px;height:50px;border-radius:12px;border:1px solid #b7a16d}.mobile-card .mobile-state b{font-size:13px;display:block}.mobile-card .mobile-state small{font-size:11px;color:#d8d0b1}.mobile-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mobile-grid button,.mobile-card>button{padding:10px 7px;min-height:44px;text-align:center}.mobile-card [hidden]{display:none!important}.mobile-card details{font-size:12px;color:#dddcc8}.mobile-card summary{cursor:pointer;padding:7px 0;color:#e5cf93}.mobile-card #mobileStatus{min-height:16px;color:#efdfb2}.mobile-card #mobileOffline{font-weight:600;color:#cbd6a7}.mobile-card input[type=file]{display:none}.mobile-card label.mobile-import{display:grid;place-items:center;min-height:44px;text-align:center;cursor:pointer}.mobile-card label.mobile-import:focus-visible{outline:2px solid #f4e3b5}
+
 </style>
   
   
@@ -336,7 +349,7 @@ body.frontline-intro-active{overflow:hidden;overscroll-behavior:none}
       <div class="crest">✦</div>
       <div>
         <h1>FRONTLINE <small>1939–1945</small></h1>
-        <p>VERSION 1.0.2 · LAND, LUFT & SEE</p>
+        <p>VERSION 1.1 · MOBILE EDITION</p>
       </div>
     </div>
     <button id="soundBtn" class="ghost" aria-pressed="true" aria-label="Ton umschalten">Ton an</button><button id="menuBtn" class="ghost hidden">Menü</button>
@@ -346,7 +359,16 @@ body.frontline-intro-active{overflow:hidden;overscroll-behavior:none}
     <section id="menu" class="screen menu-screen">
       <div class="menu-card intro-card">
         <span class="eyebrow">KAMPAGNEN · 1939–1945</span>
-        <h2>Wähle deine Kampagne</h2>
+        <h2>Wähle deine Kampagne</h2><section class="mobile-card" aria-label="Mobile Edition und Spielstandsicherung">
+<div class="mobile-state"><img src="icon-192.png" alt="Frontline F-Logo"><div><h3>Mobile Edition</h3><b id="mobileMode">App-Status wird geprüft …</b><small id="mobileOffline" role="status">Offline-Daten werden vorbereitet …</small></div></div>
+<details><summary>Auf dem iPhone installieren</summary><p>In Safari das Teilen-Menü öffnen, „Zum Home-Bildschirm“ wählen, „Als Web-App öffnen“ aktivieren und „Hinzufügen“ antippen. Danach Frontline über das Icon online öffnen, bis „Offline bereit“ erscheint.</p></details>
+<button id="mobileInstall" class="primary" type="button" hidden>App installieren</button>
+<div class="mobile-grid"><button id="mobileExport" class="action-btn" type="button">Spielstand exportieren</button><button id="mobileShare" class="action-btn" type="button">Sicherung teilen</button><button id="mobileImportButton" class="action-btn" type="button">Spielstand importieren</button><button id="mobileCheck" class="action-btn" type="button">Version prüfen</button></div>
+<input id="mobileImport" type="file" accept=".json,application/json" aria-label="Frontline-Sicherungsdatei auswählen">
+<button id="mobileUpdate" class="primary" type="button" hidden>Neue Version installieren &amp; neu laden</button>
+<p>Land- und Seespielstände sowie Toneinstellungen werden gemeinsam gesichert. Safari und die installierte Web-App können getrennte Speicher verwenden. Vor dem Wechsel exportieren, danach importieren.</p>
+<p id="mobileStatus" role="status" aria-live="polite"></p>
+</section>
         <p>13 Landszenarien und fünf Seemissionen. Wähle eine Nation und ihren Kampagnenpfad. Missionsergebnisse werden gespeichert.</p><div class="menu-chapters"><div><b>1939</b> Polen: Grenzgefechte · Bzura · Warschau</div><div><b>1940</b> Westfront: Sedan · Arras · Dünkirchen · Somme</div></div>
         <button id="soundTest" class="action-btn" type="button">♪ Ton testen (Bewegung & Angriff)</button><label class="volume-control" for="volumeLevel">Lautstärke <input id="volumeLevel" type="range" min="0" max="100" value="80" step="5"><output id="volumeReadout">80 %</output></label><small id="audioStatus" role="status" style="display:block;color:#d9c58f;margin:6px 0"></small><p id="startupStatus" role="status">Spiel lädt … Falls dieser Hinweis bestehen bleibt, ist JavaScript nicht verfügbar.</p>
         <div class="start-grid">
@@ -448,9 +470,9 @@ window.FrontlineBriefing={show};
 (function () {
   function showError(message) {
     var info = document.getElementById('startupStatus');
-    if (info) { info.dataset.error = 'true'; info.textContent = 'Spielfehler 1.0: ' + message; }
+    if (info) { info.dataset.error = 'true'; info.textContent = 'Spielfehler 1.1: ' + message; }
     var panel = document.getElementById('runtimeError');
-    if (panel) { panel.hidden = false; panel.textContent = 'Spielfehler 1.0: ' + message; }
+    if (panel) { panel.hidden = false; panel.textContent = 'Spielfehler 1.1: ' + message; }
   }
   window.addEventListener('error', function (e) { showError(e.message || 'Unbekannter Fehler'); });
   window.addEventListener('unhandledrejection', function (e) { showError(String(e.reason)); });
@@ -1673,7 +1695,7 @@ Object.assign(soundData,{"battleship-move":"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYx
   window.FrontlineSpriteCache=Object.values(window.FrontlineArt.sprites).map(src=>{const img=new Image();img.src=src;return img;});
   window.FrontlineGame.init();
   document.querySelectorAll('[data-start]').forEach(button => { button.disabled = false; });
-  document.getElementById('startupStatus').textContent = 'Version 1.0 · Spiel bereit. Wähle eine Kampagne.';
+  document.getElementById('startupStatus').textContent = 'Version 1.1 · Spiel bereit. Wähle eine Kampagne.';
 })();
 
 </script>
@@ -1757,6 +1779,77 @@ const navSelect=$('navScenario');function navLabels(){chosenNav=Number(navSelect
   }
   intro.addEventListener('click',dismiss,{once:true});
 })();
+</script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const LAND='frontline-alpha-0-9-save', OLD='frontline-alpha-0-7-save', SEA='frontline-naval-0-91-save';
+const KEYS=[LAND,OLD,SEA,'frontline-sound','frontline-volume'];
+const types=['infantry','tank','artillery','recon','fighter','bomber','aa'];
+const ships=['battleship','cruiser','destroyer','submarine','carrier','transport'];
+const nations=['DE','PL','FR','GB','US','SU'];
+const seaSides=[['DE','GB'],['DE','GB'],['JP','US'],['JP','US'],['JP','US']];
+const routes={DE:[0,1,2],PL:[0,1,2],'DE-W':[3,4,5,6],FR:[3,6],GB:[4,5],'DE-E':[7,8,12],'DE-L':[9,10,11],US:[9,10,11],SU:[7,8,12]};
+const regionIds=[["silesia","eastPrussia","corridor","poznan","lodz","warsaw","krakow","lublin"],["kutno","kampinos","sochaczew","lowicz","leczyca","glowno","strykow","skierniewice"],["wawrzyszew","zoliborz","praga","wola","centrum","ochota","mokotow","wawer"],["bouillon","floing","givonne","sedan","donchery","bazeilles","boulzicourt","cheveuges"],["vimy","arras","douvrin","duisans","wailly","beaurains","achicourt","feuchy"],["port","malo","grande","coudekerque","teteghem","bergues","bourbourg","hondschoote"],["doullens","albert","bapaume","amiens","corbie","peronne","moreuil","roye"],["wawrzyszew","zoliborz","praga","wola","centrum","ochota","mokotow","wawer"],["bouillon","floing","givonne","sedan","donchery","bazeilles","boulzicourt","cheveuges"],["port","malo","grande","coudekerque","teteghem","bergues","bourbourg","hondschoote"],["doullens","albert","bapaume","amiens","corbie","peronne","moreuil","roye"],["bouillon","floing","givonne","sedan","donchery","bazeilles","boulzicourt","cheveuges"],["wawrzyszew","zoliborz","praga","wola","centrum","ochota","mokotow","wawer"]];
+const chapterSides=[["DE","PL"],["DE","PL"],["DE","PL"],["DE","FR"],["DE","GB"],["DE","GB"],["DE","FR"],["DE","SU"],["DE","SU"],["US","DE"],["DE","US"],["US","DE"],["SU","DE"]];
+const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const num=x=>typeof x==='number'&&Number.isFinite(x);
+const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+const token=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(x);
+// Saved values are rendered by the existing game. Reject markup, control chars and prototype keys before importing.
+function safeTree(x,depth=0){
+  if(depth>32)return false;
+  if(x===null||typeof x==='boolean')return true;
+  if(typeof x==='number')return Number.isFinite(x)&&Math.abs(x)<=1e9;
+  if(typeof x==='string')return x.length<=20000&&!/[<>"'`\\\u0000-\u001f]/.test(x);
+  if(Array.isArray(x))return x.length<=10000&&x.every(v=>safeTree(v,depth+1));
+  return obj(x)&&Object.keys(x).length<=300&&Object.entries(x).every(([k,v])=>!['__proto__','prototype','constructor'].includes(k)&&/^[a-zA-Z0-9_,. -]{1,80}$/.test(k)&&safeTree(v,depth+1));
+}
+function validUnit(u,owners,nav=false){return obj(u)&&token(u.id)&&owners.includes(u.owner)&&(nav?ships:types).includes(u.type)&&num(u.hp)&&u.hp>0&&u.hp<=30&&(!nav||int(u.c,0,11)&&int(u.r,0,8)&&num(u.fuel)&&num(u.ammo));}
+function validateLand(s){
+ const ch=s?.chapterIndex??0, route=s?.campaignId||s?.playerFaction;
+ if(!obj(s)||!int(ch,0,12)||!Object.hasOwn(routes,route)||!routes[route].includes(ch)||!nations.includes(s.playerFaction)||!nations.includes(s.enemyFaction)||s.playerFaction===s.enemyFaction||!['strategy','battle'].includes(s.mode)||!int(s.round,1,100)||!int(s.commandPoints,0,20)||!obj(s.factions)||!Array.isArray(s.regions)||s.regions.length!==8||!Array.isArray(s.log)||!Array.isArray(s.history))return false;
+ const owners=[s.playerFaction,s.enemyFaction];
+ if(!owners.every(f=>chapterSides[ch].includes(f))||s.playerFaction!==(route.startsWith('DE-')?'DE':route))return false;
+ if(!owners.every(f=>obj(s.factions[f])&&num(s.factions[f].money)&&typeof s.factions[f].name==='string'&&typeof s.factions[f].currency==='string'))return false;
+ if(!s.regions.every(r=>obj(r)&&token(r.id)&&owners.includes(r.owner)&&typeof r.name==='string'&&num(r.income)&&Array.isArray(r.connections)&&Array.isArray(r.garrison)&&r.garrison.length<=6&&r.garrison.every(u=>validUnit(u,owners))))return false;
+ const ids=new Set(s.regions.map(r=>r.id));if(ids.size!==8||!regionIds[ch].every(id=>ids.has(id))||!s.regions.every(r=>r.connections.every(id=>ids.has(id))))return false;
+ if(s.depots&&(!obj(s.depots)||!owners.every(f=>Array.isArray(s.depots[f])&&s.depots[f].every(id=>ids.has(id)))))return false;
+ if(s.mode==='battle'){const b=s.battle;if(!obj(b)||!int(b.turn,1,100)||!Array.isArray(b.reachable)||!Array.isArray(b.targetable)||!Array.isArray(b.attackersInBattle)||!Array.isArray(b.defendersInBattle)||!ids.has(b.sourceId)||!ids.has(b.targetId)||!owners.includes(b.activeFaction)||!owners.includes(b.attacker)||!owners.includes(b.defender)||!Array.isArray(b.units)||b.units.length>12||!b.units.every(u=>validUnit(u,owners)&&int(u.col,0,8)&&int(u.row,0,7))||!Array.isArray(b.cells)||b.cells.length!==72||!b.cells.every(c=>int(c.col,0,8)&&int(c.row,0,7)&&['plain','forest','river','road','town','hill','bridge'].includes(c.terrain)))return false;}
+ return true;
+}
+function validateSea(s){const m=s?.mission??0;if(!obj(s)||s.version!==1||!obj(s.stock)||!Array.isArray(s.history)||!int(m,0,4)||!seaSides[m].includes(s.player)||!int(s.round??s.turn,1,100)||!Array.isArray(s.log)||!Array.isArray(s.units)||s.units.length>12||!s.units.every(u=>validUnit(u,seaSides[m],true)))return false;return true;}
+function validRaw(k,v){if(v===null)return true;if(typeof v!=='string')return false;if(k==='frontline-sound')return ['on','off'].includes(v);if(k==='frontline-volume')return v.trim()!==''&&num(Number(v))&&Number(v)>=0&&Number(v)<=1;try{const s=JSON.parse(v);return safeTree(s)&&(k===SEA?validateSea(s):validateLand(s));}catch{return false;}}
+function info(text){$('mobileStatus').textContent=text;}
+function backup(){const records=Object.fromEntries(KEYS.map(k=>[k,localStorage.getItem(k)]));if(!records[LAND]&&!records[OLD]&&!records[SEA])throw new Error('Noch kein gespeicherter Spielstand vorhanden.');return new File([JSON.stringify({format:'frontline-backup',schema:1,gameVersion:'1.1',created:new Date().toISOString(),records},null,2)],'Frontline-Spielstand-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});}
+function download(file){const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+$('mobileExport').addEventListener('click',()=>{try{download(backup());info('Sicherung erstellt. Speichere die JSON-Datei in der Dateien-App.');}catch(e){info(e.message||'Sicherung fehlgeschlagen.');}});
+$('mobileShare').addEventListener('click',async()=>{try{const file=backup();if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Frontline-Spielstand'});info('Teilen abgeschlossen.');}else{download(file);info('Datei zum Speichern bereitgestellt.');}}catch(e){if(e.name!=='AbortError')info(e.message||'Teilen fehlgeschlagen.');}});
+$('mobileImport').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ try{if(file.size>5*1024*1024)throw Error('Datei zu groß (maximal 5 MB).');const b=JSON.parse(await file.text());if(!obj(b)||b.format!=='frontline-backup'||b.schema!==1||!obj(b.records)||Object.keys(b.records).length!==KEYS.length||!KEYS.every(k=>Object.hasOwn(b.records,k)&&validRaw(k,b.records[k]))||!b.records[LAND]&&!b.records[OLD]&&!b.records[SEA])throw Error('Ungültige oder nicht unterstützte Frontline-Sicherung.');
+ if(!confirm('Diese Sicherung ersetzt die Land- und Seespielstände sowie die Toneinstellungen auf diesem Gerät. Nicht enthaltene Spielstände werden entfernt. Fortfahren?')){info('Import abgebrochen.');return;}
+ const previous=KEYS.map(k=>[k,localStorage.getItem(k)]);
+ try{for(const k of KEYS){const v=b.records[k];if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}}catch(err){for(const [k,v] of previous){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch{}}throw Error('Speicher konnte nicht beschrieben werden.');}
+ location.reload();
+ }catch(err){info(err instanceof SyntaxError?'Die Datei ist kein gültiges JSON.':err.message||'Import fehlgeschlagen.');}
+});
+$('mobileImportButton').addEventListener('click',()=>$('mobileImport').click());
+const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+$('mobileMode').textContent=standalone()?'Als Web-App geöffnet':'Im Browser geöffnet';
+let deferred=null,registration=null,updating=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('mobileInstall').hidden=false;});
+window.addEventListener('appinstalled',()=>{$('mobileInstall').hidden=true;$('mobileMode').textContent='Web-App installiert';});
+$('mobileInstall').addEventListener('click',async()=>{if(!deferred)return;try{await deferred.prompt();await deferred.userChoice;}catch{}deferred=null;$('mobileInstall').hidden=true;});
+function offlineLabel(s){$('mobileOffline').textContent=s;}
+function checkCache(){const ctrl=navigator.serviceWorker?.controller;if(!ctrl){offlineLabel('Offline-Daten werden vorbereitet …');return;}const channel=new MessageChannel();let t=setTimeout(()=>{channel.port1.close();offlineLabel('Offline-Status nicht bestätigt. Bitte online neu laden.');},4000);channel.port1.onmessage=e=>{clearTimeout(t);channel.port1.close();offlineLabel(e.data?.complete?'Offline bereit · Version '+e.data.version:'Offline-Daten unvollständig. Bitte online neu laden.');};ctrl.postMessage({type:'OFFLINE_STATUS'},[channel.port2]);}
+function showUpdate(){if(registration?.waiting){$('mobileUpdate').hidden=false;offlineLabel('Neue Version verfügbar · Aktualisierung im Hauptmenü.');}}
+$('mobileUpdate').addEventListener('click',()=>{if(registration?.waiting){updating=true;registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});}});
+$('mobileCheck').addEventListener('click',async()=>{if(!registration){info('Offline-Funktion ist noch nicht verfügbar.');return;}if(!navigator.onLine){info('Für die Versionsprüfung ist Internet erforderlich.');return;}try{await registration.update();showUpdate();if(!registration.waiting)info('Versionsprüfung durchgeführt. Falls ein Update geladen wird, erscheint die Schaltfläche.');}catch{info('Versionsprüfung fehlgeschlagen.');}});
+async function setup(){if(!('serviceWorker'in navigator)||!window.isSecureContext){offlineLabel('Offline nicht verfügbar · Bitte über GitHub Pages (HTTPS) öffnen.');return;}try{navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating)location.reload();else checkCache();});if(navigator.serviceWorker.controller)checkCache();registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});const watch=()=>{const worker=registration.installing;if(!worker)return;const changed=()=>{if(worker.state==='installed')showUpdate();if(worker.state==='redundant'&&!navigator.serviceWorker.controller)offlineLabel('Offline-Download fehlgeschlagen. Bitte prüfen, ob alle Dateien hochgeladen sind.');};worker.addEventListener('statechange',changed);changed();};registration.addEventListener('updatefound',watch);watch();showUpdate();if(!registration.waiting)checkCache();navigator.serviceWorker.ready.then(()=>{if(!registration.waiting)checkCache();}).catch(()=>{});}catch{if(navigator.serviceWorker.controller)checkCache();else offlineLabel('Offline-Einrichtung fehlgeschlagen · Sind alle App-Dateien veröffentlicht?');}}
+window.addEventListener('online',()=>{if(!registration)setup();else{checkCache();registration.update().catch(()=>{});}});window.addEventListener('offline',()=>{if(registration)checkCache();});setup();
+})();
+
 </script>
 </body>
 </html>

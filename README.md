@@ -1,35 +1,21 @@
-# Frontline – 1939–1945 / Alpha 0.2
+# Frontline 1.1 – Mobile Edition
 
-Browserbasiertes Strategiespiel für GitHub Pages. Version 0.2 überarbeitet vor allem die **visuelle Darstellung**:
+## Veröffentlichung auf GitHub Pages
 
-- sichtbare Hexfelder,
-- klar erkennbare Geländearten,
-- visualisierte Einheiten mit Symbolen und Stärkeanzeige,
-- Bewegungs- und Angriffsmarkierungen,
-- überarbeitete strategische Karte.
+Alle sechs App-Dateien (index.html, manifest.webmanifest, sw.js, icon-180.png, icon-192.png, icon-512.png) gemeinsam ins **Hauptverzeichnis des bestehenden Frontline-Repositories** hochladen. Die alte index.html ersetzen, die übrigen bisherigen Dateien können bleiben. Nicht das ZIP selbst hochladen. Commit changes bestätigen und das erfolgreiche Pages-Deployment abwarten. Die Seite muss über HTTPS ausgeliefert werden (GitHub Pages unterstützt das). Relative URLs erlauben auch die Nutzung als Projektseite unter /Frontline/.
 
-## Dateien
-- `index.html` – Spielfläche und Menüs
-- `style.css` – Layout, Kartenoptik, Hexfelder, Einheiten-UI
-- `game.js` – Spielregeln, Strategie- und Gefechtslogik, KI, Speichern
-- `ui.js` – UI-Helfer und Startlogik
+## iPhone / iPad
 
-## GitHub Pages
-1. Repository `Frontline` öffnen.
-2. Alle Dateien aus diesem Ordner ins Hauptverzeichnis des Repositories hochladen.
-3. Unter **Settings → Pages** die Quelle auf **Deploy from a branch** stellen.
-4. Branch **main** und Ordner **/(root)** wählen.
-5. Speichern und die angezeigte URL öffnen.
+1. Die veröffentlichte Spielseite in Safari online öffnen. Falls Spielstände vorhanden sind, nach dem Update im Hauptmenü unter Mobile Edition „Spielstand exportieren“ oder „Sicherung teilen“ wählen und die JSON-Datei in der Dateien-App sichern.
+2. Teilen-Menü → Zum Home-Bildschirm → Als Web-App öffnen aktivieren (falls angeboten) → Hinzufügen.
+3. Frontline über das neue Icon online öffnen. Den Startbildschirm antippen und warten, bis Mobile Edition „Offline bereit“ meldet. Der Offline-Cache enthält das Spiel mit den eingebetteten Grafiken, Briefings und Audiodaten. Historische externe Links benötigen weiterhin Internet.
+4. Gegebenenfalls die JSON-Sicherung unter „Spielstand importieren“ auswählen. Safari und die Web-App können getrennte Speicher haben. Import ersetzt beide Spielstände und Toneinstellungen; vorher ggf. die aktuellen Daten sichern.
+5. Flugmodus aktivieren, App vollständig schließen und erneut öffnen. Land- und Seemissionen sowie Spielstand prüfen.
 
-## Hinweise zu Alpha 0.2
-- Die Einheiten werden absichtlich als stilisierte Token mit Symbolen gerendert. Es werden keine externen Grafikdateien benötigt.
-- Die taktische Karte ist stärker visualisiert als 0.1, aber noch kein vollständiger Art-Asset-Build.
-- Die strategische KI ist einfach gehalten und vor allem für frühe Spieltests gedacht.
-- Der Spielstand wird lokal im Browser gespeichert (`localStorage`).
+## Updates
 
-## Nächste sinnvolle Ausbaustufe
-- echte Sprite-Grafiken statt Symbol-Token,
-- mehrere Gefechtskarten je Region,
-- Nachschub und Treibstoff,
-- Erfahrung / Beförderungen,
-- zusätzliche Fraktionen und Kampagnen.
+Der Service Worker verwendet eine versionierte App-Cache-Gruppe. Bei zukünftigen Releases muss VERSION in sw.js erhöht werden. Alle Dateien zusammen veröffentlichen. Im Hauptmenü „Version prüfen“ wählen; bei verfügbarer Version „Neue Version installieren & neu laden“ antippen. Vor Updates immer exportieren. Alte Caches der eigenen App werden nach Aktivierung gelöscht, Spielstände nicht. Ein bereits geöffneter anderer Tab kann noch die vorige Oberfläche enthalten; vor Updates andere Frontline-Tabs schließen.
+
+## Grenzen & Tests
+
+Standalone-PWA, keine native IPA/APK, keine App-Store-Veröffentlichung. Das Betriebssystem verwaltet die Statusleiste und kann Web-App-Daten bzw. Caches entfernen. Lokale Spielstände sind keine Cloud-Sicherung. Exportdateien selbst aufbewahren. Web-App-Installation, Cache und echtes Speichern auf Safari müssen praktisch getestet werden. Chromium-Navigation zum lokalen Testserver wurde durch die Testumgebung blockiert. Inline-JavaScript-Syntaxprüfung, Touch-Tests für Land- und Seemissionsstart, Export und Import mit simuliertem Browserspeicher sowie eine simulierte Service-Worker-Prüfung (Cache-Aufbau, Aktivierung, Offline-Navigation und Cache-Isolation) durchgeführt. Keine Änderung der Kampfregeln, Kampagnen, Miniaturen oder Sounds.
