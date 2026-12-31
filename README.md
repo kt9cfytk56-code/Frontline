@@ -19,3 +19,17 @@ Der Service Worker verwendet eine versionierte App-Cache-Gruppe. Bei zukünftige
 ## Grenzen & Tests
 
 Standalone-PWA, keine native IPA/APK, keine App-Store-Veröffentlichung. Das Betriebssystem verwaltet die Statusleiste und kann Web-App-Daten bzw. Caches entfernen. Lokale Spielstände sind keine Cloud-Sicherung. Exportdateien selbst aufbewahren. Web-App-Installation, Cache und echtes Speichern auf Safari müssen praktisch getestet werden. Chromium-Navigation zum lokalen Testserver wurde durch die Testumgebung blockiert. Inline-JavaScript-Syntaxprüfung, Touch-Tests für Land- und Seemissionsstart, Export und Import mit simuliertem Browserspeicher sowie eine simulierte Service-Worker-Prüfung (Cache-Aufbau, Aktivierung, Offline-Navigation und Cache-Isolation) durchgeführt. Keine Änderung der Kampfregeln, Kampagnen, Miniaturen oder Sounds.
+
+## Update 1.1.2
+Panzer: maximal 10 Munition und 20 Treibstoff, fuer alle Nationen. Neue Panzer starten voll versorgt. Bestehende Einheiten behalten ihre aktuellen Vorräte und können regulär bis zu den neuen Grenzen versorgt werden. Für das Update einer bestehenden 1.1-Installation index.html und sw.js ersetzen.
+
+## Balancing 1.1.2 (Testfassung)
+
+- Land/Luft: Infanterie 8 Munition; Panzer unverändert 10/20; Artillerie 7/12; Aufklärer 7/25; Jäger 8/35; Bomber 6/30; Flugabwehr 8/12 (Munition/Treibstoff).
+- See: Schlachtschiff 8/24, Kreuzer 8/28, Zerstörer 8/42, Flugzeugträger 5/28; U-Boot und Transport unverändert.
+- Angriff, Verteidigung, Bewegungspunkte, Reichweite, Kosten, Nachschubregeln und Spielstandschlüssel bleiben unverändert. Vorhandene Einheiten behalten ihre aktuellen Vorräte und können durch Nachschub aufgefüllt werden.
+- Dies ist eine neue Balance-Testfassung; keine abgeschlossene Kampagnen- oder Siegquotenmessung.
+- Update von 1.1.1: index.html und sw.js gemeinsam im Repository ersetzen.
+
+## Update 1.1.3
+Landgefechte dauern bis zu 10 statt 9 Runden, auch beim Laden eines laufenden Gefechts. Strategische Rundenlimits, Seemissionen und Einheitenwerte bleiben unverändert. index.html und sw.js gemeinsam ersetzen.
