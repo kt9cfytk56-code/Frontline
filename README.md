@@ -1,18 +1,17 @@
 # FRONTLINE 1939–1945
 
-## Version 1.2.4 – Battlefield Effects
+## Version 1.2.5 – Larger Forces & Tactical AI
 
 ### Neu in diesem Update
-- Panzer feuern über zwei Hexfelder; auf Distanz 2 wird der berechnete Schaden um einen Punkt reduziert (mindestens 0), auch beim Gegenfeuer. KI, Zielmarkierung und Schadensprognose nutzen dieselben Regeln. Vorräte und übrige Kampfwerte unverändert.
-- Flüssige Land-, Luft- und Seebewegungen entlang des berechneten legalen Weges, auch beim Gegnerzug. Die Kamera folgt gegnerischen Bewegungen bei aktivem Zoom.
-- Mündungsfeuer, Geschoss- und Bombenspuren, Explosionen, Einschläge, Gegenfeuer, schwebende Schadenszahlen, Staub, Kielwasser und Torpedospuren.
-- Ausgeschaltete Fahrzeuge und Schiffe hinterlassen stilisierte Wracks; schwere Treffer in Ortschaften hinterlassen bis zu drei optische Schadensstufen. Beides bleibt bis Gefechtsende sichtbar und beeinflusst weder Bewegung noch Deckung.
-- Im Hauptmenü Grafikeffekte Niedrig / Hoch (Standard) / Ultra; reduzierte Bewegung des Betriebssystems wird respektiert. Vorhandene Sounds bleiben erhalten. Gegenfeuer wird passend zur zweiten Animationsphase angestoßen.
-- Tutorial aktualisiert. Der letzte Treffer wird vor dem Wechsel zur Operationskarte bzw. zum Marine-Ergebnis animiert. Überspringen bleibt bestätigungspflichtig.
+- Land- und Luftverbände: bis zu **10 Einheiten je strategischem Gebiet und je Gefechtsseite** (bisher 6), also bis zu 20 Einheiten in einem Landgefecht. Rekrutierung, Gruppenverlegungen, Aufstellung, Rückkehr aus Gefechten und Spielstandsicherung berücksichtigen das neue Limit. Bestehende Startarmeen werden nicht automatisch aufgefüllt.
+- Taktische Land-KI: getrennte Zielaufträge für Kampfverbände, geländekostenbasierte Wegeplanung zu Missionszielen, Unterstützung durch Artillerie und Flak, gemeinsame Angriffe auf verwundbare Gegner, Schutz wichtiger Ziele in der Schlussphase und vorsichtigere Bewertung gegnerischen Gegenfeuers. Gleiche Kampfregeln für KI und Spieler.
+- Zerstörte Fahrzeuge und Schiffe verschwinden nach der Animation. Keine dauerhaften Wracks, auch nicht aus alten Spielständen. Explosionen, Schadenszahlen, flüssige Bewegungen und rein optische Ortsschäden bleiben erhalten.
+- Kartengröße bleibt bei 120 Hexfeldern an Land und 176 auf See. Alle 208 Landsektoren haben 102–120 begehbare Bodenfelder, mindestens 18 freie Randfelder pro Seite und eine geprüfte 10-gegen-10-Aufstellung. Bei 20 Bodeneinheiten sind maximal ca. 19,6 % der begehbaren Felder belegt. Engpässe und Spielbalance in vollständigen Gefechten bleiben weiter zu beobachten.
+- 12 Land- und 16 Seerunden, Einheitenwerte, Flottenstärken, Grafiken und Kartenbibliotheken unverändert. Tutorial aktualisiert.
 
 ### Installation
-`index.html`, `sw.js` und diese `README.md` auf GitHub im Hauptverzeichnis ersetzen. `terrain.js`, `sectors.js`, Manifest und Icons bleiben unverändert. In der installierten App „Version prüfen“ wählen.
+`index.html`, `sw.js` und `README.md` im GitHub-Hauptverzeichnis ersetzen. `terrain.js`, `sectors.js`, Manifest und Icons bleiben unverändert. In der installierten App „Version prüfen“ wählen.
 
-**Spielstände:** Das bisherige Speicherformat bleibt kompatibel; neue rein optische Gefechtsspuren werden im laufenden Spielstand gespeichert. Sicherung empfohlen.
+**Spielstände:** Bisherige Land- und Seespielstände bleiben kompatibel; alte Wrackmarkierungen werden bei der nächsten Darstellung entfernt. Die Land-Spielstandsvalidierung akzeptiert nun bis zu 10 Einheiten pro Gebiet und bis zu 20 Einheiten im Gefecht. Sicherung empfohlen.
 
-**Teststatus:** Syntaxprüfung, eingebettete Chromium-Mobiltests (Land- und Seebewegung, Reichweite/Distanzschaden, Wracks, Ortsmarkierungen, letzter Treffer, Grafikeinstellungen und bestätigtes KI-Überspringen) erfolgreich. Der direkte Webaufruf ist in der Testumgebung blockiert, daher wurden Dateien eingebettet und der Speicher simuliert. Ein kombinierter Test erreichte nach erfolgreichen Landtests das Zeitlimit; separate Marineprüfungen erfolgreich. Kein physischer iPhone-/Offline-/Audiotest, keine vollständige Performance- oder Siegquotenanalyse aller 208 Sektoren. Die Effekte sind stilisierte SVG-Animationen, keine neuen 3D-Modelle oder individuell animierten Fahrzeugteile.
+**Teststatus:** JavaScript-Syntax; eingebetteter Chromium-Mobiltest mit simuliertem Speicher: alle 208 Aufstellungen, Rekrutierungslimit, Land-Spielstandsvalidierung vor und während eines 10-gegen-10-Gefechts, 3 getrennte KI-Zielaufträge, legale KI-Pläne und vollständiger Gegnerzug, Beseitigung alter Wracks sowie Land- und Seezerstörungseffekte ohne bleibende Wracks erfolgreich; keine JavaScript-Laufzeitfehler. Keine vollständige Siegquoten-/Langzeitprüfung, kein physischer Safari-, Offline- oder Performance-Test. Die taktische Marine-KI wurde nicht verändert.

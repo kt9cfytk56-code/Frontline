@@ -1,6 +1,6 @@
 'use strict';
 // Increase this release identifier whenever any application file changes.
-const VERSION = '1.2.4';
+const VERSION = '1.2.5';
 const PREFIX = 'frontline-mobile:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const files = ['index.html','terrain.js','sectors.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
