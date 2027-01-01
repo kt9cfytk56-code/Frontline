@@ -1,9 +1,9 @@
 'use strict';
 // Increase this release identifier whenever any application file changes.
-const VERSION = '1.2.3';
+const VERSION = '1.2.4';
 const PREFIX = 'frontline-mobile:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
-const files = ['index.html','terrain.js','battle-fx.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const files = ['index.html','terrain.js','sectors.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const urls = files.map(f => new URL(f,self.registration.scope).href);
 const entry = urls[0];
 self.addEventListener('install', event => {

@@ -1,30 +1,18 @@
 # FRONTLINE 1939–1945
 
-## Version 1.2.3 – Gefechtsanimationen & Sektorauswertung
+## Version 1.2.4 – Battlefield Effects
 
-Basierend auf der vollständigen Mobile Edition 1.2.2.
+### Neu in diesem Update
+- Panzer feuern über zwei Hexfelder; auf Distanz 2 wird der berechnete Schaden um einen Punkt reduziert (mindestens 0), auch beim Gegenfeuer. KI, Zielmarkierung und Schadensprognose nutzen dieselben Regeln. Vorräte und übrige Kampfwerte unverändert.
+- Flüssige Land-, Luft- und Seebewegungen entlang des berechneten legalen Weges, auch beim Gegnerzug. Die Kamera folgt gegnerischen Bewegungen bei aktivem Zoom.
+- Mündungsfeuer, Geschoss- und Bombenspuren, Explosionen, Einschläge, Gegenfeuer, schwebende Schadenszahlen, Staub, Kielwasser und Torpedospuren.
+- Ausgeschaltete Fahrzeuge und Schiffe hinterlassen stilisierte Wracks; schwere Treffer in Ortschaften hinterlassen bis zu drei optische Schadensstufen. Beides bleibt bis Gefechtsende sichtbar und beeinflusst weder Bewegung noch Deckung.
+- Im Hauptmenü Grafikeffekte Niedrig / Hoch (Standard) / Ultra; reduzierte Bewegung des Betriebssystems wird respektiert. Vorhandene Sounds bleiben erhalten. Gegenfeuer wird passend zur zweiten Animationsphase angestoßen.
+- Tutorial aktualisiert. Der letzte Treffer wird vor dem Wechsel zur Operationskarte bzw. zum Marine-Ergebnis animiert. Überspringen bleibt bestätigungspflichtig.
 
-### Neu
-- Visuelle Effekte für tatsächliche Kampfaktionen zu Land, in der Luft und auf See: Mündungsfeuer, Projektilspuren, Einschläge, Rauch, Wasserpartikel, Bombereffekte und animierte Schadenszahlen. Gegenfeuer wird zeitversetzt dargestellt; ausgeschaltete Verbände erhalten eine kurze Zerstörungsanzeige.
-- Bewegungs- und Nachschubeffekte. Gegnerische Aktionen behalten die in 1.2.2 eingeführten Pausen (1,5 s für Bewegung, 2,5 s für Beschuss). Bei bestätigtem Überspringen werden keine neuen Effekte abgespielt.
-- Automatische Gefechtsauswertung mit tatsächlichem Sektornamen: erobert, verteidigt, verloren oder Angriff gescheitert. Angezeigt werden Runden und im taktischen Gefecht ausgeschaltete eigene und gegnerische Verbände. Bei Seegefechten wird das Missionsergebnis (einschließlich Unentschieden) angezeigt; angekommene Konvoischiffe zählen nicht als Verluste. Die Kampagnenkarte wird gemäß den bisherigen Regeln aktualisiert. Unbestätigte Ergebnisanzeigen bleiben im Spielstand erhalten.
-- Im Hauptmenü unter Mobile Edition: Effektqualität vollständig, reduziert oder aus; lokal gespeichert. Das Systemmerkmal „Bewegung reduzieren“ wird berücksichtigt.
-- Tutorial um Gefechtsfeedback erweitert. Bestehende Tutorials müssen nicht erneut absolviert werden.
-- Versionskennzeichnung und Service-Worker-Cache auf 1.2.3 angehoben; das neue Effektmodul ist Teil des Offline-Pakets.
+### Installation
+`index.html`, `sw.js` und diese `README.md` auf GitHub im Hauptverzeichnis ersetzen. `terrain.js`, `sectors.js`, Manifest und Icons bleiben unverändert. In der installierten App „Version prüfen“ wählen.
 
-### Installation auf GitHub Pages
-Die ZIP-Datei entpacken und alle Dateien auf der bisherigen Verzeichnisebene hochladen. Bei einer bestehenden Installation genügen `index.html`, `battle-fx.js` (neu), `sw.js` und `README.md`. `terrain.js`, Manifest und Icons sind identisch zur Version 1.2.2.
+**Spielstände:** Das bisherige Speicherformat bleibt kompatibel; neue rein optische Gefechtsspuren werden im laufenden Spielstand gespeichert. Sicherung empfohlen.
 
-Auf dem iPhone die installierte Web-App mit Internetverbindung öffnen. Im Hauptmenü „Version prüfen“, anschließend bei verfügbarer Version „Neue Version installieren & neu laden“ wählen. Vor dem Update eine Spielstandsicherung exportieren.
-
-### Kompatibilität
-Die bisherigen Spielstandsschlüssel, das Backup-Format und die Kampfregeln bleiben erhalten. Effektqualität wird lokal separat gespeichert und nicht mit den Spielständen exportiert. Die 12 Landgefechtsrunden, 16 Seerunden, Bombermunition und KI aus 1.2.2 wurden nicht verändert. Karten, Szenarien und Einheiten bleiben erhalten.
-
-### Tests
-JavaScript-Syntaxprüfung für alle eingebetteten Skripte und neue/geänderte externe Skripte. Mobiler Chromium-Test (390 × 844) mit eingebetteten Originalressourcen und simuliertem Browserspeicher: Start, Tutorial, Landangriff und Gegenfeuer, vier Sektorergebnisvarianten mit Bestätigung, Seeangriff und Missionsauswertung, Abschalten der Effekte; keine JavaScript-Laufzeitfehler in diesen Testfällen. Die Ergebnisvarianten wurden mit gezielt vorbereiteten Gefechtszuständen geprüft, nicht durch vollständiges Durchspielen aller Kampagnen. Direkte lokale Browser-Navigation war in der Testumgebung blockiert; tatsächliche GitHub-Pages-Aktualisierung, Service-Worker-Offline-Installation und iPhone-/Safari-Test stehen aus.
-
-## Vorherige Version: 1.2.2 – Tactical Balance & Enemy Playback
-- Landgefechte: 12 statt 14 Runden; Seegefechte und strategische Rundenlimits unverändert.
-- Verbesserte taktische Land-KI, Nachschubplanung, Zielwahl und Gefahrenbewertung.
-- Gegnerbewegung/Nachschub 1,5 s, Angriffe 2,5 s. Überspringen nach Bestätigung.
-- Bombermunition 4 statt 6; Angriffskraft und 30 Treibstoff unverändert.
+**Teststatus:** Syntaxprüfung, eingebettete Chromium-Mobiltests (Land- und Seebewegung, Reichweite/Distanzschaden, Wracks, Ortsmarkierungen, letzter Treffer, Grafikeinstellungen und bestätigtes KI-Überspringen) erfolgreich. Der direkte Webaufruf ist in der Testumgebung blockiert, daher wurden Dateien eingebettet und der Speicher simuliert. Ein kombinierter Test erreichte nach erfolgreichen Landtests das Zeitlimit; separate Marineprüfungen erfolgreich. Kein physischer iPhone-/Offline-/Audiotest, keine vollständige Performance- oder Siegquotenanalyse aller 208 Sektoren. Die Effekte sind stilisierte SVG-Animationen, keine neuen 3D-Modelle oder individuell animierten Fahrzeugteile.
