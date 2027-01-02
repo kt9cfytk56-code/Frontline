@@ -1,13 +1,12 @@
 # FRONTLINE 1939–1945
 
-## Version 1.2.9 – Air Balance & Selection
+## Version 1.2.11 – Tank Reliability
 
-- Bomber: Grundangriff 5 statt 6, weiterhin 4 Bomben, 36 Treibstoff und 6 BP. Bombenabwurf nur über einem gegnerischen Bodenziel auf demselben Hexfeld. Geländeabhängige Schadensgrenzen, bei voller Stärke z. B. Panzer im Freien 3–4, im Wald 1–2, Infanterie im Ort 0–1 (vor Abwehrfeuer und weiteren Modifikatoren).
-- Flak schützt eigene Bodentruppen auf benachbarten Feldern, sofern das angreifende Flugzeug in Reichweite ist. Maximal eine Batterie feuert vor dem Luftangriff (1 Munition). Wird das Flugzeug abgeschossen, entfällt der Bodenschaden. Auch ein abgefangener Angriff verbraucht eine Bombenladung bzw. Munition.
-- KI plant Bombenabwürfe über dem Ziel, bewertet Abwehrfeuer und positioniert Flak bevorzugt in der Nähe gefährdeter Verbände.
-- Erneutes Antippen einer ausgewählten Land-, Luft- oder Marineeinheit hebt die Auswahl samt Bewegungs- und Angriffsmarkierungen auf. Auch ein Tipp auf die freie Fläche ihres eigenen Hexfeldes wählt ab. Beim Bomber auf die gegnerische Bodeneinheit tippen, um absichtlich anzugreifen.
-- Tutorial und Offline-Cache angepasst. 31 Szenarien und 416 Landgefechtskarten aus 1.2.8 bleiben erhalten.
+- Aktive Panzerangriffe gegen Infanterie verursachen ab 5 eigenen Stärkepunkten mindestens 1 Schaden, sofern der Angriff regelkonform möglich ist (Munition und Reichweite). Gilt für beide Seiten, auch bei Unterdrückung, auf zwei Hexfeldern Entfernung und gegen eingegrabene Infanterie in Wald oder Ort.
+- Der Mindestschaden greift nach allen normalen Kampfmodifikatoren. Unter 5 Stärke bleibt 0 Schaden möglich. Normales Gegenfeuer und alle anderen Zieltypen bleiben unverändert. Kein kostenloser aktiver Angriff.
+- KI und Schadensprognose nutzen dieselbe Kampffunktion; Tutorial, Einheitenhinweis, Geländehilfe und Offline-Cache aktualisiert. Der veraltete Waldmalus in der Geländehilfe wurde korrigiert (−1 statt −2).
+- Alle Änderungen aus 1.2.10, 31 Szenarien, 416 Landgefechtskarten, 15 Einheitentypen sowie Spielstandstruktur bleiben erhalten.
 
-**Installation:** Bei bereits installierter 1.2.8 `index.html`, `sw.js` und `README.md` ersetzen. Übrige Dateien unverändert. Online öffnen und Update bestätigen. Spielstandstruktur unverändert; vorher Sicherung exportieren. Bei älteren Versionen das vollständige Paket verwenden.
+**Installation:** Bei Version 1.2.10 `index.html`, `sw.js` und `README.md` ersetzen. Online neu öffnen; vorher Spielstand exportieren. Ältere Versionen: vollständiges Paket verwenden.
 
-**Tests:** JavaScript-Syntax; 42 Gelände-/Zielkombinationen; Überflug, Zielmarkierung, KI-Angriffsplanung, Munitionsverbrauch, Schutzradius, tödliches Abwehrfeuer, Auswahl/Abwahl an Land und auf See geprüft. Mobiler Chromium-Test (mit Platzhalterbildern und simuliertem Browserspeicher) für Land-/Luftauswahl, Überflug und Bombenabwurf unter Flak-Abwehr ohne Laufzeitfehler bestanden. Keine vollständigen Kampagnen-, Siegquoten-, iPhone- oder Offline-Installationstests durchgeführt. Die Kampagnenerweiterung 1.2.8 bleibt im Übrigen Teststand.
+**Tests:** JavaScript-Syntax; 69.120 Schadensberechnungen mit unterschiedlichen Geländen, Distanzen, Stärken, Eingrabungs- und Unterdrückungszuständen und beiden Fraktionen; aktive Angriffe und Munitionspflicht für beide Seiten geprüft. Regeltests aus 1.2.10 zu Bombern, Flak, Gegenfeuer, Abwahl, Pak und Nachschub erneut bestanden. Keine vollständigen Gefechtssimulationen, Kampagnendurchläufe oder echten iPhone-/Offline-Installationstests. Marine unverändert.
